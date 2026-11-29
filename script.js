@@ -106,7 +106,7 @@
 })();
 
 
-/* Live project previews: desktop website windows grow inline on laptop-sized screens. */
+/* Live project previews: website frames grow on hover-capable desktop pointers. */
 (() => {
   const sizes = {
     phone: { width: 390, height: 844 },
@@ -122,7 +122,7 @@
     const dimensions = sizes[frame];
     const screen = stage.querySelector('.device-screen');
     const iframe = screen && screen.querySelector('iframe[data-preview-src]');
-    const projectPanel = stage.closest('.project-panel');
+    const desktopWindow = frame === 'pc' ? stage.querySelector('.device-pc') : null;
     if (!dimensions || !screen || !iframe) return;
 
     let expanded = false;
@@ -142,28 +142,45 @@
     const setExpanded = value => {
       expanded = value;
       stage.classList.toggle('is-web-preview-expanded', expanded);
-      projectPanel?.classList.toggle('is-web-preview-expanded', expanded);
+
+      if (expanded) {
+        // Grow from the preview's top-left edge and stop before the viewport gutter.
+        const rect = stage.getBoundingClientRect();
+        const gutter = Math.max(16, Math.min(76, window.innerWidth * 0.05));
+        const availableWidth = Math.max(rect.width, window.innerWidth - gutter - rect.left);
+        const scale = Math.min(1.16, availableWidth / rect.width);
+        stage.style.setProperty('--web-preview-scale', scale.toFixed(3));
+        stage.style.marginBottom = `${Math.round(stage.offsetHeight * (scale - 1))}px`;
+      } else {
+        stage.style.removeProperty('--web-preview-scale');
+        stage.style.marginBottom = '';
+      }
+
       window.requestAnimationFrame(fit);
     };
 
-    if (frame === 'pc') {
-      stage.addEventListener('pointerenter', event => {
+    if (desktopWindow) {
+      desktopWindow.addEventListener('pointerenter', event => {
         if (!laptopOrLarger() || event.pointerType === 'touch') return;
         window.clearTimeout(leaveTimer);
         setExpanded(true);
       });
 
-      stage.addEventListener('pointerleave', () => {
+      desktopWindow.addEventListener('pointerleave', () => {
         if (!laptopOrLarger()) return;
         window.clearTimeout(leaveTimer);
         leaveTimer = window.setTimeout(() => {
-          if (!stage.matches(':hover')) setExpanded(false);
+          if (!desktopWindow.matches(':hover')) setExpanded(false);
         }, 130);
       });
     }
 
     window.addEventListener('resize', () => {
-      if (expanded && !laptopOrLarger()) setExpanded(false);
+      if (expanded && !laptopOrLarger()) {
+        setExpanded(false);
+      } else if (expanded) {
+        setExpanded(true);
+      }
       fit();
     }, { passive: true });
 
