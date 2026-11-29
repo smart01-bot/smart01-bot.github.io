@@ -106,27 +106,22 @@ test('portfolio styles preserve the established visual system and support device
 });
 
 
-test('desktop website previews grow inline on hover and mobile tap', () => {
+test('website preview growth is restricted to laptop-sized hover devices', () => {
   assert.equal((html.match(/class="preview-grow-control"/g) || []).length, 2);
   assert.equal((html.match(/class="preview-stage" data-live-preview/g) || []).length, 4);
-  const phoneStages = [...html.matchAll(/<div class="preview-stage"[^>]*data-frame="phone"[^>]*>/g)];
-  assert.equal(phoneStages.length, 2);
-  for (const match of phoneStages) {
-    const end = html.indexOf('</div>', match.index);
-    assert.doesNotMatch(html.slice(match.index, match.index + 1800), /preview-grow-control/);
-  }
+  assert.match(js, /min-width: 1024px/);
+  assert.match(js, /hover: hover/);
+  assert.match(js, /pointer: fine/);
+  assert.match(js, /laptopOrLarger\(\)/);
   assert.match(js, /pointerenter/);
   assert.match(js, /pointerleave/);
-  assert.match(js, /finePointer\(\)/);
-  assert.match(js, /coarsePointer\(\)/);
-  assert.match(js, /projectPanel\?\.classList\.toggle\('is-web-preview-expanded'/);
-  assert.match(js, /growControl\.addEventListener\('click'/);
   assert.match(js, /if \(!stage\.matches\(':hover'\)\) setExpanded\(false\)/);
-  assert.match(js, /iframe\.style\.transform = 'none'/);
+  assert.match(js, /if \(expanded && !laptopOrLarger\(\)\) setExpanded\(false\)/);
+  assert.match(css, /@media\(min-width:1024px\) and \(hover:hover\) and \(pointer:fine\)/);
   assert.match(css, /\.project-panel\.is-web-preview-expanded/);
   assert.match(css, /\.preview-grow-control/);
-  assert.doesNotMatch(css, /\.preview-stage\.is-expanded|\.preview-close-trigger|body\.preview-viewer-open/);
-  assert.doesNotMatch(js, /aria-modal|preview-close-trigger|position = 'fixed'/);
+  assert.doesNotMatch(css, /@media\(hover:none\),\(pointer:coarse\)/);
+  assert.doesNotMatch(js, /coarsePointer|growControl\.addEventListener\('click'/);
 });
 
 test('preview behavior is responsive, lazy-loaded, and JavaScript remains syntactically valid', () => {
