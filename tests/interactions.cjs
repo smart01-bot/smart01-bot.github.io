@@ -130,7 +130,7 @@ test('preview behavior is responsive, lazy-loaded, and JavaScript remains syntac
   assert.doesNotThrow(() => new vm.Script(js, { filename: 'script.js' }));
   assert.match(js, /const sizes = \{[\s\S]*phone: \{ width: 390, height: 844 \}/);
   assert.match(js, /pc: \{ width: 1280, height: 800 \}/);
-  assert.match(js, /new ResizeObserver\(fit\)/);
+  assert.match(js, /new ResizeObserver\(\(\) => \{ if \(!expanded\) fit\(\); \}\)/);
   assert.match(js, /new IntersectionObserver/);
   assert.match(js, /rootMargin: '400px 0px'/);
   assert.match(js, /iframe\.setAttribute\('src', source\)/);
