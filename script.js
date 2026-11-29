@@ -106,142 +106,99 @@
 })();
 
 
-/* Live project previews: responsive sizing, lazy loading, and accessible expand-on-hover/tap. */
+/* Live project previews: website windows grow in place on hover or tap. */
 (() => {
   const sizes = {
     phone: { width: 390, height: 844 },
     pc: { width: 1280, height: 800 }
   };
-  let activeClose = null;
+
+  const finePointer = () => typeof window.matchMedia === 'function'
+    && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const coarsePointer = () => typeof window.matchMedia === 'function'
+    && window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
   document.querySelectorAll('[data-live-preview]').forEach(stage => {
     const frame = stage.dataset.frame;
     const dimensions = sizes[frame];
-    const device = stage.querySelector('.device');
     const screen = stage.querySelector('.device-screen');
     const iframe = screen && screen.querySelector('iframe[data-preview-src]');
-    const trigger = stage.querySelector('.preview-expand-trigger');
-    if (!dimensions || !device || !screen || !iframe || !trigger) return;
+    const growControl = frame === 'pc' ? stage.querySelector('.preview-grow-control') : null;
+    const projectPanel = stage.closest('.project-panel');
+    if (!dimensions || !screen || !iframe) return;
 
     let expanded = false;
-    let hoverTimer = null;
-    let closeButton = null;
-    const label = stage.dataset.previewLabel || stage.getAttribute('aria-label') || 'Project';
+    let pinned = false;
+    let leaveTimer = null;
 
     const fit = () => {
-      if (expanded) {
-        // On narrow mobile screens, let desktop website previews reflow naturally
-        // instead of shrinking a 1280px desktop canvas into an unreadable thumbnail.
-        if (frame === 'pc' && window.innerWidth <= 760) {
-          const width = Math.max(280, window.innerWidth - 36);
-          const height = Math.max(360, window.innerHeight - 116);
-          screen.style.width = `${width}px`;
-          screen.style.height = `${height}px`;
-          iframe.style.width = `${width}px`;
-          iframe.style.height = `${height}px`;
-          iframe.style.transform = 'none';
-          device.style.width = `${width}px`;
-          return;
-        }
-        const widthLimit = Math.max(260, window.innerWidth - (frame === 'phone' ? 62 : 64));
-        const heightLimit = Math.max(320, window.innerHeight - (frame === 'phone' ? 100 : 132));
-        const scale = Math.min(widthLimit / dimensions.width, heightLimit / dimensions.height);
-        const width = Math.round(dimensions.width * scale);
-        const height = Math.round(dimensions.height * scale);
-        screen.style.width = `${width}px`;
+      const availableWidth = screen.clientWidth;
+      if (!availableWidth) return;
+
+      if (frame === 'pc' && expanded && coarsePointer()) {
+        // Touch devices can inspect the website at its responsive mobile breakpoint.
+        const height = Math.round(Math.min(Math.max(window.innerHeight * 0.64, 420), 660));
+        screen.style.width = '';
         screen.style.height = `${height}px`;
-        iframe.style.width = `${dimensions.width}px`;
-        iframe.style.height = `${dimensions.height}px`;
-        iframe.style.transform = `scale(${scale})`;
-        device.style.width = frame === 'phone' ? `${width + 14}px` : `${width}px`;
+        iframe.style.width = `${Math.round(availableWidth)}px`;
+        iframe.style.height = `${height}px`;
+        iframe.style.transform = 'none';
         return;
       }
 
-      const availableWidth = screen.clientWidth;
-      if (!availableWidth) return;
       const scale = availableWidth / dimensions.width;
       screen.style.width = '';
       screen.style.height = `${Math.round(dimensions.height * scale)}px`;
       iframe.style.width = `${dimensions.width}px`;
       iframe.style.height = `${dimensions.height}px`;
       iframe.style.transform = `scale(${scale})`;
-      device.style.width = '';
     };
 
-    const closePreview = (restoreFocus = true) => {
-      if (!expanded) return;
-      expanded = false;
-      stage.classList.remove('is-expanded');
-      stage.setAttribute('role', 'group');
-      stage.removeAttribute('aria-modal');
-      stage.setAttribute('aria-label', `${label} interactive preview`);
-      trigger.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('preview-viewer-open');
-      window.removeEventListener('keydown', onKeydown);
-      if (closeButton) closeButton.remove();
-      closeButton = null;
-      if (activeClose === closePreview) activeClose = null;
-      fit();
-      if (restoreFocus) trigger.focus({ preventScroll: true });
-    };
-
-    const onKeydown = event => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closePreview(true);
+    const setExpanded = value => {
+      expanded = value;
+      stage.classList.toggle('is-web-preview-expanded', expanded);
+      projectPanel?.classList.toggle('is-web-preview-expanded', expanded);
+      if (growControl) {
+        growControl.setAttribute('aria-expanded', String(expanded));
+        growControl.setAttribute('aria-label', expanded ? 'Shrink website preview' : 'Enlarge website preview');
+        const label = growControl.querySelector('span:first-child');
+        if (label) label.textContent = expanded ? 'Shrink preview' : 'Enlarge preview';
+        const arrow = growControl.querySelector('span:last-child');
+        if (arrow) arrow.textContent = expanded ? '↙' : '↗';
       }
+      // Wait for the grid track transition to begin before measuring the frame.
+      window.requestAnimationFrame(fit);
     };
 
-    const openPreview = (focusClose = false) => {
-      if (expanded) return;
-      if (activeClose) activeClose(false);
-      expanded = true;
-      stage.classList.add('is-expanded');
-      stage.setAttribute('role', 'dialog');
-      stage.setAttribute('aria-modal', 'true');
-      stage.setAttribute('aria-label', `${label} expanded preview. Press Escape to close.`);
-      trigger.setAttribute('aria-expanded', 'true');
-      document.body.classList.add('preview-viewer-open');
-
-      closeButton = document.createElement('button');
-      closeButton.type = 'button';
-      closeButton.className = 'preview-close-trigger';
-      closeButton.setAttribute('aria-label', `Close ${label} expanded preview`);
-      closeButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Close preview</span>';
-      closeButton.addEventListener('click', event => {
-        event.stopPropagation();
-        closePreview(true);
+    if (frame === 'pc') {
+      stage.addEventListener('pointerenter', event => {
+        if (!finePointer() || event.pointerType === 'touch' || pinned) return;
+        window.clearTimeout(leaveTimer);
+        setExpanded(true);
       });
-      stage.append(closeButton);
-      activeClose = closePreview;
-      window.addEventListener('keydown', onKeydown);
-      fit();
-      if (focusClose) closeButton.focus({ preventScroll: true });
-    };
 
-    trigger.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      openPreview(true);
-    });
+      stage.addEventListener('pointerleave', () => {
+        if (!finePointer() || pinned) return;
+        window.clearTimeout(leaveTimer);
+        leaveTimer = window.setTimeout(() => {
+          if (!stage.matches(':hover')) setExpanded(false);
+        }, 130);
+      });
 
-    // Hover is the desktop shortcut. Touch screens use the visible Expand control.
-    stage.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch' || typeof window.matchMedia !== 'function' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      if (expanded) return;
-      window.clearTimeout(hoverTimer);
-      hoverTimer = window.setTimeout(() => openPreview(false), 180);
-    });
-    stage.addEventListener('pointerleave', () => window.clearTimeout(hoverTimer));
-
-    stage.addEventListener('click', event => {
-      if (expanded && event.target === stage) closePreview(true);
-    });
+      if (growControl) {
+        growControl.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          pinned = !pinned;
+          setExpanded(pinned);
+        });
+      }
+    }
 
     fit();
     window.addEventListener('resize', fit, { passive: true });
     if (typeof ResizeObserver === 'function') {
-      const resizeObserver = new ResizeObserver(() => { if (!expanded) fit(); });
+      const resizeObserver = new ResizeObserver(fit);
       resizeObserver.observe(screen);
     }
 
