@@ -70,12 +70,6 @@ test('each of the four projects has the matching responsive live preview', () =>
   assert.match(swiftSection, /class="device-camera-hole"/);
   assert.doesNotMatch(swiftSection, /class="device-notch"/);
 
-  const swiftStart = html.indexOf('id="project-swift"');
-  const swiftEnd = html.indexOf('id="project-fahari"', swiftStart);
-  const swiftSection = html.slice(swiftStart, swiftEnd);
-  assert.match(swiftSection, /class="device device-phone device-samsung"/);
-  assert.match(swiftSection, /class="device-camera-hole"/);
-  assert.doesNotMatch(swiftSection, /class="device-notch"/);
 });
 
 test('local assets and external links remain valid and safe', () => {
