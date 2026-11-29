@@ -9,7 +9,7 @@ https://smart01-bot.github.io/
 
 - A simple introduction, selected projects, About section, résumé download, and plain-text contact details.
 - Project descriptions and native disclosure sections stay readable without JavaScript.
-- Four live project previews are embedded in responsive device frames: TEST.MOBILE uses its existing phone frame, Swift Wakala uses a Samsung Galaxy S-series-style frame, and Fahari.io and Tour de Dar use desktop browser frames. The original project links remain available as direct alternatives. Project illustrations and the animated circuit sculpture are not displayed on the page.
+- Four live project previews are embedded in responsive device frames: TEST.MOBILE uses its existing phone frame, Swift Wakala uses a Samsung Galaxy S-series-style frame, and Fahari.io and Tour de Dar use desktop browser frames. On desktop, hover over a preview to open a larger focused view; on touch devices, use its Expand preview control. The expanded viewer uses the available viewport, supports Escape / Close preview, and lets desktop-style website previews reflow to mobile width on narrow screens. The original project links remain available as direct alternatives. Project illustrations and the animated circuit sculpture are not displayed on the page.
 - Poppins leads headlines, Inter handles navigation and labels, and Open Sans carries body text. The local WOFF2 files and licenses remain in the repository.
 - Lightweight JavaScript handles language and theme switching, the Dar es Salaam clock, active section navigation, responsive preview scaling, and embedded guided walkthroughs. Preview iframes load only when they approach the viewport; each walkthrough cycles through representative product screens until the visitor interacts.
 - Reduced-motion preferences are respected: they disable automatic walkthroughs. Visitors can take control with any click, tap, or keyboard input. Fonts are served locally; previews are embedded from the separate GitHub Pages demo sites. There are no trackers or autoplay audio/video.
@@ -38,7 +38,7 @@ npm test
 
 The regression tests check semantic content, preview and résumé links, safe external link targets, local fonts and licenses, CSS parsing, responsive and reduced-motion rules, plain-text contact details, native disclosures, the local clock, and section navigation.
 
-The automated checks validate preview destinations, frame types, lazy-loading configuration, responsive styles, local assets, and the existing portfolio interactions. They do not replace full-browser visual QA on desktop and mobile.
+The automated checks validate preview destinations, frame types, lazy-loading configuration, hover/tap expansion, modal close and accessibility hooks, responsive styles, local assets, and the existing portfolio interactions. They do not replace full-browser visual QA on desktop and mobile.
 
 ## Files
 
