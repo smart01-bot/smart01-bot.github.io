@@ -122,3 +122,67 @@
   .device-phone.device-samsung .device-screen{border-radius:31px}
   .device-camera-hole{top:12px}
 }
+
+
+/* Expandable project previews: hover on desktop, tap-to-expand on touch. */
+.preview-stage{position:relative}
+.preview-expand-trigger{
+  position:absolute;z-index:5;top:10px;right:10px;display:flex;align-items:center;gap:7px;
+  min-height:36px;padding:7px 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;
+  background:rgba(23,25,28,.88);color:#fff;font:600 11px/1 var(--ui);
+  opacity:0;pointer-events:none;transform:translateY(4px);
+  transition:opacity .18s ease,transform .18s ease,background .18s ease;
+}
+.preview-expand-trigger svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.preview-stage:hover .preview-expand-trigger,
+.preview-stage:focus-within .preview-expand-trigger{
+  opacity:1;pointer-events:auto;transform:translateY(0)
+}
+.preview-expand-trigger:hover{background:#111315}
+.preview-stage.is-expanded{
+  position:fixed!important;z-index:10000!important;inset:0!important;
+  display:grid!important;place-items:center!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:64px 24px 20px!important;
+  overflow:auto!important;background:rgba(13,15,18,.94)!important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.preview-stage.is-expanded .device{
+  position:relative;max-width:none!important;max-height:none!important;margin:0 auto!important;
+  flex:none;box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.preview-stage.is-expanded .device-phone{
+  width:max-content!important;max-width:calc(100vw - 32px)!important;
+  padding:7px!important;border-radius:39px;
+}
+.preview-stage.is-expanded .device-phone .device-screen{max-width:none;border-radius:31px}
+.preview-stage.is-expanded .device-pc{
+  width:max-content!important;max-width:calc(100vw - 40px)!important;
+  border-radius:10px;overflow:hidden;
+}
+.preview-stage.is-expanded .device-screen{flex:none;max-width:none}
+.preview-stage.is-expanded .device-screen iframe{max-width:none}
+.preview-stage.is-expanded .preview-expand-trigger{display:none!important}
+.preview-close-trigger{
+  position:fixed;z-index:10002;top:14px;right:18px;display:flex;align-items:center;gap:8px;
+  min-height:42px;padding:9px 15px;border:1px solid rgba(255,255,255,.24);border-radius:999px;
+  background:#f5f3ed;color:#24211e;font:600 13px/1 var(--ui);box-shadow:0 6px 24px rgba(0,0,0,.25)
+}
+.preview-close-trigger svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.preview-close-trigger:hover{background:#fff}
+body.preview-viewer-open{overflow:hidden!important;overscroll-behavior:none}
+@media(hover:none),(pointer:coarse){
+  .preview-expand-trigger{
+    top:8px;right:8px;min-height:32px;padding:6px 9px;font-size:10px;
+    opacity:1;pointer-events:auto;transform:none;background:rgba(23,25,28,.86)
+  }
+}
+@media(max-width:760px){
+  .preview-stage.is-expanded{padding:58px 14px 14px!important}
+  .preview-stage.is-expanded .device-phone{max-width:calc(100vw - 22px)!important}
+  .preview-stage.is-expanded .device-pc{max-width:calc(100vw - 20px)!important}
+  .preview-close-trigger{top:10px;right:10px;min-height:38px;padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .preview-expand-trigger{transition:none}
+}
