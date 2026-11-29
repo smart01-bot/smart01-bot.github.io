@@ -111,6 +111,26 @@ test('portfolio styles preserve the established visual system and support device
   ]) assert.ok(css.includes(rule), 'missing CSS rule: ' + rule);
 });
 
+
+test('project previews expand on desktop hover and mobile tap', () => {
+  assert.equal((html.match(/class="preview-expand-trigger"/g) || []).length, 4);
+  assert.match(html, /aria-label="Expand preview" aria-expanded="false"/);
+  assert.match(js, /pointerenter/);
+  assert.match(js, /pointerType === 'touch'/);
+  assert.match(js, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
+  assert.match(js, /trigger\.addEventListener\('click'/);
+  assert.match(js, /event\.key === 'Escape'/);
+  assert.match(js, /classList\.add\('is-expanded'\)/);
+  assert.match(js, /classList\.remove\('is-expanded'\)/);
+  assert.match(js, /aria-modal/);
+  assert.match(js, /closeButton\.focus/);
+  assert.match(js, /iframe\.style\.transform = 'none'/);
+  assert.match(css, /\.preview-stage\.is-expanded/);
+  assert.match(css, /\.preview-close-trigger/);
+  assert.match(css, /\(hover:none\),\(pointer:coarse\)/);
+  assert.match(css, /body\.preview-viewer-open/);
+});
+
 test('preview behavior is responsive, lazy-loaded, and JavaScript remains syntactically valid', () => {
   assert.doesNotThrow(() => new vm.Script(js, { filename: 'script.js' }));
   assert.match(js, /const sizes = \{[\s\S]*phone: \{ width: 390, height: 844 \}/);
