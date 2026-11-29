@@ -134,7 +134,7 @@
         // instead of shrinking a 1280px desktop canvas into an unreadable thumbnail.
         if (frame === 'pc' && window.innerWidth <= 760) {
           const width = Math.max(280, window.innerWidth - 36);
-          const height = Math.max(360, window.innerHeight - 90);
+          const height = Math.max(360, window.innerHeight - 116);
           screen.style.width = `${width}px`;
           screen.style.height = `${height}px`;
           iframe.style.width = `${width}px`;
@@ -143,7 +143,7 @@
           device.style.width = `${width}px`;
           return;
         }
-        const widthLimit = Math.max(260, window.innerWidth - (frame === 'phone' ? 52 : 64));
+        const widthLimit = Math.max(260, window.innerWidth - (frame === 'phone' ? 62 : 64));
         const heightLimit = Math.max(320, window.innerHeight - (frame === 'phone' ? 100 : 132));
         const scale = Math.min(widthLimit / dimensions.width, heightLimit / dimensions.height);
         const width = Math.round(dimensions.width * scale);
@@ -227,7 +227,7 @@
 
     // Hover is the desktop shortcut. Touch screens use the visible Expand control.
     stage.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (event.pointerType === 'touch' || typeof window.matchMedia !== 'function' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       if (expanded) return;
       window.clearTimeout(hoverTimer);
       hoverTimer = window.setTimeout(() => openPreview(false), 180);
