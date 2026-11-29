@@ -62,3 +62,63 @@
 :root[data-theme="dark"] .device-notch{background:#0f0d0b}
 :root[data-theme="dark"] .device-url{background:#0f0d0b}
 @media print{.preview-stage{display:none!important}}
+
+
+/* Samsung Galaxy S-series presentation frame — Swift Wakala only. */
+.device-phone.device-samsung{
+  position:relative;
+  isolation:isolate;
+  width:min(300px,100%);
+  padding:7px;
+  border:1px solid #555b62;
+  border-radius:41px;
+  background:linear-gradient(145deg,#4a5057 0%,#171a1e 18%,#090b0e 48%,#363b42 82%,#111418 100%);
+  box-shadow:0 22px 48px -18px rgba(20,18,16,.62),inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.device-phone.device-samsung::before,
+.device-phone.device-samsung::after{
+  position:absolute;
+  z-index:-1;
+  width:3px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#747b83,#252a30);
+  content:"";
+}
+.device-phone.device-samsung::before{
+  top:112px;
+  left:-3px;
+  height:78px;
+  box-shadow:0 88px 0 -0.1px #444a51;
+}
+.device-phone.device-samsung::after{
+  top:164px;
+  right:-3px;
+  height:56px;
+}
+.device-phone.device-samsung .device-screen{
+  border-radius:33px;
+  background:#eef0f2;
+}
+.device-camera-hole{
+  position:absolute;
+  z-index:4;
+  top:14px;
+  left:50%;
+  width:10px;
+  height:10px;
+  border:2px solid #30363d;
+  border-radius:50%;
+  background:#050607;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16);
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+:root[data-theme="dark"] .device-phone.device-samsung{
+  border-color:#454b52;
+  background:linear-gradient(145deg,#454b52 0%,#111418 24%,#07090b 58%,#30363d 84%,#0b0d10 100%);
+}
+@media(max-width:760px){
+  .device-phone.device-samsung{width:min(300px,100%);padding:6px;border-radius:37px}
+  .device-phone.device-samsung .device-screen{border-radius:31px}
+  .device-camera-hole{top:12px}
+}
