@@ -62,6 +62,13 @@ test('each of the four projects has the matching responsive live preview', () =>
   });
 
   for (const project of projects) assert.ok(html.includes(project.src));
+
+  const swiftStart = html.indexOf('id="project-swift"');
+  const swiftEnd = html.indexOf('id="project-fahari"', swiftStart);
+  const swiftSection = html.slice(swiftStart, swiftEnd);
+  assert.match(swiftSection, /class="device device-phone device-samsung"/);
+  assert.match(swiftSection, /class="device-camera-hole"/);
+  assert.doesNotMatch(swiftSection, /class="device-notch"/);
 });
 
 test('local assets and external links remain valid and safe', () => {
@@ -91,7 +98,7 @@ test('portfolio styles preserve the established visual system and support device
   for (const family of ['Inter', 'Open Sans', 'Poppins']) assert.ok(css.includes(family));
   for (const color of ['--paper:#f7f1e7', '--ink:#26211d', '--brown:#79543c']) assert.ok(css.includes(color));
   for (const rule of [
-    '.preview-stage', '.device-phone', '.device-pc', '.device-screen iframe',
+    '.preview-stage', '.device-phone', '.device-samsung', '.device-camera-hole', '.device-pc', '.device-screen iframe',
     'max-width:760px', 'max-width:480px', 'prefers-reduced-motion:reduce',
     'forced-colors:active', '@media print', ':focus-visible'
   ]) assert.ok(css.includes(rule), 'missing CSS rule: ' + rule);
