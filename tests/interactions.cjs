@@ -115,6 +115,7 @@ test('portfolio styles preserve the established visual system and support device
 test('project previews expand on desktop hover and mobile tap', () => {
   assert.equal((html.match(/class="preview-expand-trigger"/g) || []).length, 4);
   assert.match(html, /aria-label="Expand preview" aria-expanded="false"/);
+  assert.equal((html.match(/class="preview-stage" data-live-preview/g) || []).length, 4);
   assert.match(js, /pointerenter/);
   assert.match(js, /pointerType === 'touch'/);
   assert.match(js, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
