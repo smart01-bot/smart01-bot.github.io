@@ -147,8 +147,9 @@
         // Grow from the preview's top-left edge and stop before the viewport gutter.
         const rect = stage.getBoundingClientRect();
         const gutter = Math.max(16, Math.min(76, window.innerWidth * 0.05));
-        const availableWidth = Math.max(rect.width, window.innerWidth - gutter - rect.left);
-        const scale = Math.min(1.16, availableWidth / rect.width);
+        const baseWidth = stage.offsetWidth || rect.width;
+        const availableWidth = Math.max(baseWidth, window.innerWidth - gutter - rect.left);
+        const scale = Math.min(1.16, availableWidth / baseWidth);
         stage.style.setProperty('--web-preview-scale', scale.toFixed(3));
         stage.style.marginBottom = `${Math.round(stage.offsetHeight * (scale - 1))}px`;
       } else {
