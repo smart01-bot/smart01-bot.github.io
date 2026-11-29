@@ -125,32 +125,19 @@
 
 
 
-/* Website previews grow in-place only on laptop-sized screens with a hover pointer. */
-.preview-stage{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;overflow:visible}
-.project-panel{transition:grid-template-columns .28s ease,gap .28s ease}
-.preview-grow-control{
-  display:none;align-items:center;gap:8px;min-height:34px;padding:7px 11px;
-  border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);
-  font:600 11px/1.2 var(--ui);cursor:pointer;
-}
-.preview-grow-control span:last-child{font-size:14px}
+/* Website preview growth is local to the browser frame; the project grid never changes. */
 @media(min-width:1024px) and (hover:hover) and (pointer:fine){
-  .project-panel.is-web-preview-expanded{
-    grid-template-columns:minmax(190px,.5fr) minmax(0,1.5fr);
-    gap:clamp(20px,3.5vw,48px);
-    align-items:start;
+  .preview-stage[data-frame="pc"]{
+    position:relative;
+    z-index:1;
+    transform-origin:top left;
+    transition:transform .28s ease,margin-bottom .28s ease;
   }
-  .project-panel.is-web-preview-expanded .device-pc{max-width:840px}
-  .preview-stage[data-frame="pc"] .device-pc{transition:max-width .28s ease}
-  .preview-grow-control{
-    position:absolute;right:10px;bottom:10px;z-index:5;display:flex;
-    opacity:0;pointer-events:none;transition:opacity .18s ease;
-  }
-  .preview-stage[data-frame="pc"]:hover .preview-grow-control,
-  .preview-stage[data-frame="pc"]:focus-within .preview-grow-control{
-    opacity:1;pointer-events:auto;
+  .preview-stage[data-frame="pc"].is-web-preview-expanded{
+    z-index:4;
+    transform:scale(var(--web-preview-scale,1.12));
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .project-panel,.preview-stage[data-frame="pc"] .device-pc{transition:none!important}
+  .preview-stage[data-frame="pc"]{transition:none!important}
 }
