@@ -106,46 +106,31 @@
 })();
 
 
-/* Live project previews: website windows grow in place on hover or tap. */
+/* Live project previews: desktop website windows grow inline on laptop-sized screens. */
 (() => {
   const sizes = {
     phone: { width: 390, height: 844 },
     pc: { width: 1280, height: 800 }
   };
 
-  const finePointer = () => typeof window.matchMedia === 'function'
-    && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const coarsePointer = () => typeof window.matchMedia === 'function'
-    && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  // Only laptop-class viewports with a real hover-capable pointer get the grow interaction.
+  const laptopOrLarger = () => typeof window.matchMedia === 'function'
+    && window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
 
   document.querySelectorAll('[data-live-preview]').forEach(stage => {
     const frame = stage.dataset.frame;
     const dimensions = sizes[frame];
     const screen = stage.querySelector('.device-screen');
     const iframe = screen && screen.querySelector('iframe[data-preview-src]');
-    const growControl = frame === 'pc' ? stage.querySelector('.preview-grow-control') : null;
     const projectPanel = stage.closest('.project-panel');
     if (!dimensions || !screen || !iframe) return;
 
     let expanded = false;
-    let pinned = false;
     let leaveTimer = null;
 
     const fit = () => {
       const availableWidth = screen.clientWidth;
       if (!availableWidth) return;
-
-      if (frame === 'pc' && expanded && coarsePointer()) {
-        // Touch devices can inspect the website at its responsive mobile breakpoint.
-        const height = Math.round(Math.min(Math.max(window.innerHeight * 0.64, 420), 660));
-        screen.style.width = '';
-        screen.style.height = `${height}px`;
-        iframe.style.width = `${Math.round(availableWidth)}px`;
-        iframe.style.height = `${height}px`;
-        iframe.style.transform = 'none';
-        return;
-      }
-
       const scale = availableWidth / dimensions.width;
       screen.style.width = '';
       screen.style.height = `${Math.round(dimensions.height * scale)}px`;
@@ -158,45 +143,31 @@
       expanded = value;
       stage.classList.toggle('is-web-preview-expanded', expanded);
       projectPanel?.classList.toggle('is-web-preview-expanded', expanded);
-      if (growControl) {
-        growControl.setAttribute('aria-expanded', String(expanded));
-        growControl.setAttribute('aria-label', expanded ? 'Shrink website preview' : 'Enlarge website preview');
-        const label = growControl.querySelector('span:first-child');
-        if (label) label.textContent = expanded ? 'Shrink preview' : 'Enlarge preview';
-        const arrow = growControl.querySelector('span:last-child');
-        if (arrow) arrow.textContent = expanded ? '↙' : '↗';
-      }
-      // Wait for the grid track transition to begin before measuring the frame.
       window.requestAnimationFrame(fit);
     };
 
     if (frame === 'pc') {
       stage.addEventListener('pointerenter', event => {
-        if (!finePointer() || event.pointerType === 'touch' || pinned) return;
+        if (!laptopOrLarger() || event.pointerType === 'touch') return;
         window.clearTimeout(leaveTimer);
         setExpanded(true);
       });
 
       stage.addEventListener('pointerleave', () => {
-        if (!finePointer() || pinned) return;
+        if (!laptopOrLarger()) return;
         window.clearTimeout(leaveTimer);
         leaveTimer = window.setTimeout(() => {
           if (!stage.matches(':hover')) setExpanded(false);
         }, 130);
       });
-
-      if (growControl) {
-        growControl.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          pinned = !pinned;
-          setExpanded(pinned);
-        });
-      }
     }
 
+    window.addEventListener('resize', () => {
+      if (expanded && !laptopOrLarger()) setExpanded(false);
+      fit();
+    }, { passive: true });
+
     fit();
-    window.addEventListener('resize', fit, { passive: true });
     if (typeof ResizeObserver === 'function') {
       const resizeObserver = new ResizeObserver(fit);
       resizeObserver.observe(screen);
