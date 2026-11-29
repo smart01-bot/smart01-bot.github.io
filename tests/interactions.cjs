@@ -106,31 +106,34 @@ test('portfolio styles preserve the established visual system and support device
 });
 
 
-test('project previews expand on desktop hover and mobile tap', () => {
-  assert.equal((html.match(/class="preview-expand-trigger"/g) || []).length, 4);
-  assert.match(html, /aria-label="Expand preview" aria-expanded="false"/);
+test('desktop website previews grow inline on hover and mobile tap', () => {
+  assert.equal((html.match(/class="preview-grow-control"/g) || []).length, 2);
   assert.equal((html.match(/class="preview-stage" data-live-preview/g) || []).length, 4);
+  const phoneStages = [...html.matchAll(/<div class="preview-stage"[^>]*data-frame="phone"[^>]*>/g)];
+  assert.equal(phoneStages.length, 2);
+  for (const match of phoneStages) {
+    const end = html.indexOf('</div>', match.index);
+    assert.doesNotMatch(html.slice(match.index, match.index + 1800), /preview-grow-control/);
+  }
   assert.match(js, /pointerenter/);
-  assert.match(js, /pointerType === 'touch'/);
-  assert.match(js, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
-  assert.match(js, /trigger\.addEventListener\('click'/);
-  assert.match(js, /event\.key === 'Escape'/);
-  assert.match(js, /classList\.add\('is-expanded'\)/);
-  assert.match(js, /classList\.remove\('is-expanded'\)/);
-  assert.match(js, /aria-modal/);
-  assert.match(js, /closeButton\.focus/);
+  assert.match(js, /pointerleave/);
+  assert.match(js, /finePointer\(\)/);
+  assert.match(js, /coarsePointer\(\)/);
+  assert.match(js, /projectPanel\?\.classList\.toggle\('is-web-preview-expanded'/);
+  assert.match(js, /growControl\.addEventListener\('click'/);
+  assert.match(js, /if \(!stage\.matches\(':hover'\)\) setExpanded\(false\)/);
   assert.match(js, /iframe\.style\.transform = 'none'/);
-  assert.match(css, /\.preview-stage\.is-expanded/);
-  assert.match(css, /\.preview-close-trigger/);
-  assert.match(css, /\(hover:none\),\(pointer:coarse\)/);
-  assert.match(css, /body\.preview-viewer-open/);
+  assert.match(css, /\.project-panel\.is-web-preview-expanded/);
+  assert.match(css, /\.preview-grow-control/);
+  assert.doesNotMatch(css, /\.preview-stage\.is-expanded|\.preview-close-trigger|body\.preview-viewer-open/);
+  assert.doesNotMatch(js, /aria-modal|preview-close-trigger|position = 'fixed'/);
 });
 
 test('preview behavior is responsive, lazy-loaded, and JavaScript remains syntactically valid', () => {
   assert.doesNotThrow(() => new vm.Script(js, { filename: 'script.js' }));
   assert.match(js, /const sizes = \{[\s\S]*phone: \{ width: 390, height: 844 \}/);
   assert.match(js, /pc: \{ width: 1280, height: 800 \}/);
-  assert.match(js, /new ResizeObserver\(\(\) => \{ if \(!expanded\) fit\(\); \}\)/);
+  assert.match(js, /new ResizeObserver\(fit\)/);
   assert.match(js, /new IntersectionObserver/);
   assert.match(js, /rootMargin: '400px 0px'/);
   assert.match(js, /iframe\.setAttribute\('src', source\)/);
