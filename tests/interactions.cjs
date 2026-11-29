@@ -106,24 +106,22 @@ test('portfolio styles preserve the established visual system and support device
 });
 
 
-test('website preview growth is restricted to laptop-sized hover devices', () => {
-  assert.equal((html.match(/class="preview-grow-control"/g) || []).length, 2);
+test('website preview growth is triggered only by the desktop browser frame', () => {
+  assert.equal((html.match(/class="preview-grow-control"/g) || []).length, 0);
   assert.equal((html.match(/class="preview-stage" data-live-preview/g) || []).length, 4);
   assert.match(js, /min-width: 1024px/);
   assert.match(js, /hover: hover/);
   assert.match(js, /pointer: fine/);
-  assert.match(js, /laptopOrLarger\(\)/);
-  assert.match(js, /pointerenter/);
-  assert.match(js, /pointerleave/);
-  assert.match(js, /if \(!stage\.matches\(':hover'\)\) setExpanded\(false\)/);
-  assert.match(js, /if \(expanded && !laptopOrLarger\(\)\) setExpanded\(false\)/);
+  assert.ok(js.includes("const desktopWindow = frame === 'pc' ? stage.querySelector('.device-pc') : null"));
+  assert.ok(js.includes("desktopWindow.addEventListener('pointerenter'"));
+  assert.ok(js.includes("desktopWindow.addEventListener('pointerleave'"));
+  assert.ok(js.includes("if (!desktopWindow.matches(':hover')) setExpanded(false)"));
+  assert.ok(js.includes("stage.classList.toggle('is-web-preview-expanded', expanded)"));
+  assert.doesNotMatch(js, /projectPanel|project-panel\.is-web-preview-expanded/);
   assert.match(css, /@media\(min-width:1024px\) and \(hover:hover\) and \(pointer:fine\)/);
-  assert.match(css, /\.project-panel\.is-web-preview-expanded/);
-  assert.match(css, /\.preview-grow-control/);
-  assert.doesNotMatch(css, /@media\(hover:none\),\(pointer:coarse\)/);
-  assert.doesNotMatch(js, /coarsePointer|growControl\.addEventListener\('click'/);
+  assert.match(css, /\.preview-stage\[data-frame="pc"\]\.is-web-preview-expanded/);
+  assert.doesNotMatch(css, /\.project-panel\.is-web-preview-expanded/);
 });
-
 test('preview behavior is responsive, lazy-loaded, and JavaScript remains syntactically valid', () => {
   assert.doesNotThrow(() => new vm.Script(js, { filename: 'script.js' }));
   assert.match(js, /const sizes = \{[\s\S]*phone: \{ width: 390, height: 844 \}/);
