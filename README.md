@@ -7,8 +7,13 @@ https://smart01-bot.github.io/
 
 ## Experience
 
-- A simple introduction, selected projects, About section, résumé download, and plain-text contact details.
-- Project descriptions and native disclosure sections stay readable without JavaScript.
+- An introduction with two clear calls to action and a short facts row, project cards, an About band with an open experience timeline and toolkit tags, a résumé download, and a dark contact band.
+- Each project card shows its status, stack tags, one primary action (with secondary links in a "More links" menu where needed), and its live preview. A single note under the projects explains that all previews use sample data.
+- The project jump links stay pinned while you scroll the work section, highlight the current project, and show a progress line.
+- Email and phone are `mailto:`/`tel:` links with copy buttons; a GitHub link sits alongside them.
+- Previews ignore the pointer until the visitor clicks "Click to interact", so scrolling the page over a preview never gets trapped. Moving the mouse away, pressing Esc, clicking elsewhere, or scrolling the preview out of view hands control back to the page.
+- Sections fade in gently as they scroll into view, unless the visitor prefers reduced motion.
+- Project descriptions and links stay readable without JavaScript.
 - Four live project previews are embedded in responsive device frames: TEST.MOBILE uses its existing phone frame, Swift Wakala uses a Samsung Galaxy S-series-style frame, and Fahari.io and Tour de Dar use desktop browser frames. On laptop-sized and larger screens with a hover-capable pointer, hovering over the Fahari.io and Tour de Dar website previews grows each window in place within its project row; moving the cursor away shrinks it back. This growth interaction and its controls are not enabled on mobile or touch-only devices. The phone app previews are unchanged. No preview opens a fullscreen overlay or takes the visitor away from the portfolio. The original project links remain available as direct alternatives. Project illustrations and the animated circuit sculpture are not displayed on the page.
 - Poppins leads headlines, Inter handles navigation and labels, and Open Sans carries body text. The local WOFF2 files and licenses remain in the repository.
 - Lightweight JavaScript handles language and theme switching, the Dar es Salaam clock, active section navigation, responsive preview scaling, and embedded guided walkthroughs. Preview iframes load only when they approach the viewport; each walkthrough cycles through representative product screens until the visitor interacts.
@@ -23,7 +28,7 @@ https://smart01-bot.github.io/
 | Fahari.io | https://smart01-bot.github.io/Fahari.io-preview/ |
 | Tour de Dar | https://smart01-bot.github.io/tour-de-dar-preview/ |
 
-The demos are not live financial or event services. Swift Wakala's browser preview is now aligned to the actual React Native app's screen structure, theme tokens, typography, navigation, and network artwork from the SILVERSTONE-FRONTEND Main-Implementation branch; it remains a separate browser adaptation with fictional local data, not the Expo app or a live payment service. Fahari uses sample figures; the Tour preview preserves an earlier site version. The guided walkthroughs use the previews' existing local-only screens and do not create real transactions or submissions. The C.A.R.D. Informatics live-site link is included separately. The original **Raymond_Duma_CV.pdf** is unchanged. The About section now includes the NACTVET Award Verification Certificate details and links to the certificate’s QR-code verification destination. The certificate PDF itself is not duplicated in this repository. Each preview is maintained in its own repository.
+The demos are not live financial or event services. Swift Wakala's browser preview is now aligned to the actual React Native app's screen structure, theme tokens, typography, navigation, and network artwork from the SILVERSTONE-FRONTEND Main-Implementation branch; it remains a separate browser adaptation with fictional local data, not the Expo app or a live payment service. Fahari uses sample figures; the Tour preview preserves an earlier site version. The guided walkthroughs use the previews' existing local-only screens and do not create real transactions or submissions. The C.A.R.D. Informatics live-site link is included separately. The résumé is served as **Raymond_Duma_CV.pdf**. The About section now includes the NACTVET Award Verification Certificate details and links to the certificate’s QR-code verification destination. The certificate PDF itself is not duplicated in this repository. Each preview is maintained in its own repository.
 
 ## Source and checks
 
@@ -44,7 +49,7 @@ The automated checks validate preview destinations, frame types, lazy-loading co
 
 - `index.html`: semantic content, project descriptions, credential details, and native disclosures.
 - `styles.css`: warm palette, existing typography, responsive layout, focus styles, and print styles.
-- `script.js`: local clock and section navigation.
+- `script.js`: language and theme switching, local clock, section and project navigation, preview scaling and activation, copy buttons, and scroll reveals.
 - `assets/work-*.svg`: original project illustrations retained in the repository but no longer shown on the page.
 - `assets/fonts/`: locally hosted WOFF2 files and SIL Open Font License copies.
 - `tests/interactions.cjs`: development-only regression checks.
